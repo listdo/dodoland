@@ -250,7 +250,7 @@
       const requestedPosition = params.get("position");
       const positions = ["br", "bl", "tr", "tl"];
       const position = positions.includes(requestedPosition) ? requestedPosition : "br";
-      const code = (params.get("code") || "XY").toUpperCase();
+      const code = (params.get("code") || "DEFAULT").toUpperCase();
       const overlay = document.getElementById("overlay");
       const codeElement = document.getElementById("discount-code");
       const visibleDuration = 30_000;
