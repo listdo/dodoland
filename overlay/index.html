@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="transparent">
+  <title>Stream discount overlay</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --accent: #b8ff5c;
+      --panel: rgba(22, 26, 19, .96);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .overlay {
+      position: fixed;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      width: min(440px, calc(100vw - 40px));
+      min-height: 150px;
+      padding: 16px 22px 16px 16px;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(184, 255, 92, .15), transparent 55%),
+        var(--panel);
+      border: 1px solid rgba(184, 255, 92, .52);
+      border-radius: 22px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, .34), 0 0 28px rgba(184, 255, 92, .1);
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      transition:
+        opacity .45s ease,
+        transform .65s cubic-bezier(.2, .8, .2, 1),
+        visibility 0s;
+    }
+
+    .overlay.is-hidden {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(var(--start-x, 0)) scale(.96);
+      transition:
+        opacity .45s ease,
+        transform .65s cubic-bezier(.2, .8, .2, 1),
+        visibility 0s linear .65s;
+    }
+
+    .overlay::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      content: "";
+      background: var(--accent);
+      box-shadow: 0 0 20px var(--accent);
+    }
+
+    .overlay.br,
+    .overlay.tr {
+      right: 32px;
+    }
+
+    .overlay.bl,
+    .overlay.tl {
+      left: 32px;
+    }
+
+    .overlay.br,
+    .overlay.bl {
+      bottom: 32px;
+    }
+
+    .overlay.tr,
+    .overlay.tl {
+      top: 32px;
+    }
+
+    .overlay.br,
+    .overlay.tr {
+      --start-x: 115%;
+    }
+
+    .overlay.bl,
+    .overlay.tl {
+      --start-x: -115%;
+    }
+
+    .offer-art {
+      display: grid;
+      flex: 0 0 112px;
+      width: 112px;
+      height: 112px;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(145deg, #d4ff9a, #83d93d);
+      border-radius: 16px;
+      animation: image-float 3.5s ease-in-out infinite;
+    }
+
+    .offer-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 27px);
+      font-weight: 850;
+      letter-spacing: -.045em;
+      line-height: 1.05;
+    }
+
+    .instruction {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, .76);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .code {
+      display: inline-block;
+      max-width: 100%;
+      padding: 6px 10px;
+      overflow: hidden;
+      color: var(--accent);
+      background: rgba(184, 255, 92, .1);
+      border: 1px dashed rgba(184, 255, 92, .65);
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @keyframes image-float {
+      0%,
+      100% {
+        transform: translateY(0) rotate(0);
+      }
+
+      50% {
+        transform: translateY(-3px) rotate(-1deg);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .overlay {
+        gap: 12px;
+        min-height: 124px;
+        padding: 12px 14px;
+      }
+
+      .offer-art {
+        flex-basis: 88px;
+        width: 88px;
+        height: 88px;
+      }
+
+      .overlay.br,
+      .overlay.bl {
+        bottom: 20px;
+      }
+
+      .overlay.tr,
+      .overlay.tl {
+        top: 20px;
+      }
+
+      .overlay.br,
+      .overlay.tr {
+        right: 20px;
+      }
+
+      .overlay.bl,
+      .overlay.tl {
+        left: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .overlay,
+      .offer-art {
+        animation: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="overlay br is-hidden" id="overlay" aria-label="Discount offer">
+    <div class="offer-art" role="img" aria-label="A gift box with a discount tag">
+      <svg viewBox="0 0 112 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="56" cy="56" r="43" fill="#11150d" opacity=".08"/>
+        <path d="M25 49h62v42H25z" fill="#172010"/>
+        <path d="M20 40h72v17H20z" fill="#fff"/>
+        <path d="M51 40h10v51H51z" fill="#b8ff5c"/>
+        <path d="M56 40c-17 0-25-4-25-12 0-6 5-10 11-8 7 2 11 11 14 20Zm0 0c17 0 25-4 25-12 0-6-5-10-11-8-7 2-11 11-14 20Z" fill="none" stroke="#172010" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+        <path d="m72 17 20 5-4 17-20-5z" fill="#fff"/>
+        <circle cx="84" cy="26" r="2" fill="#172010"/>
+        <path d="m73 32 4-4" stroke="#172010" stroke-linecap="round" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="copy">
+      <p class="eyebrow">A little thank-you</p>
+      <h1>10% off</h1>
+      <p class="instruction"><span>Use code</span><span class="code" id="discount-code">XY</span></p>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const requestedPosition = params.get("position");
+      const positions = ["br", "bl", "tr", "tl"];
+      const position = positions.includes(requestedPosition) ? requestedPosition : "br";
+      const code = (params.get("code") || "XY").toUpperCase();
+      const overlay = document.getElementById("overlay");
+      const codeElement = document.getElementById("discount-code");
+      const visibleDuration = 30_000;
+      const hiddenDuration = 150_000;
+
+      overlay.classList.remove("br");
+      overlay.classList.add(position);
+      codeElement.textContent = code;
+
+      function showCard() {
+        overlay.classList.remove("is-hidden");
+        window.setTimeout(() => {
+          overlay.classList.add("is-hidden");
+          window.setTimeout(showCard, hiddenDuration);
+        }, visibleDuration);
+      }
+
+      window.requestAnimationFrame(showCard);
+    })();
+  </script>
+</body>
+</html>
